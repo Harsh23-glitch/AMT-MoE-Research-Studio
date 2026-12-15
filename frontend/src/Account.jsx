@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-const api=import.meta.env.VITE_API_URL||'http://localhost:8000';
+const api=import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '');
 export default function Account(){
  const [username,U]=useState(''),[password,P]=useState(''),[token,T]=useState(''),[user,M]=useState(null),[error,E]=useState(''),[items,I]=useState([]),[title,S]=useState('');
  async function request(path,options={},access=token){
