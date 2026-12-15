@@ -1,11 +1,27 @@
 import os
-from fastapi import FastAPI
+from typing import Literal, Annotated
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, StringConstraints, Field
 
-app = FastAPI(title="Research Studio API", version="0.1.0")
+app = FastAPI(title="Research Studio API", version="0.2.0")
 app.add_middleware(CORSMiddleware,
-    allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(","),
-    allow_methods=["GET"], allow_headers=["Content-Type"])
+    allow_origins=[s.strip() for s in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if s.strip()],
+    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+SampleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+class DemoSample(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    language: Literal["English", "Hindi", "Hinglish"]
+    text: SampleText
+    fictional: Literal[True]
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=422, content={"detail": "Invalid demonstration input."})
 
 @app.get("/health")
 def health():
@@ -14,3 +30,17 @@ def health():
 @app.get("/api/evaluation")
 def evaluation():
     return {"status": "pending", "results": []}
+
+@app.post("/api/screening/validate")
+def validate_sample(sample: DemoSample):
+    return {"status": "validated", "inference_enabled": False, "predictions": None}
+
+@app.get("/api/temporal/demo")
+def temporal(period: Literal["Daily", "Weekly", "Monthly"] = "Weekly"):
+    values = {"Daily": [3,5,2,6,4,7,5], "Weekly": [12,18,14,22], "Monthly": [42,56,49]}
+    return {"period": period, "values": values[period], "fictional": True}
+
+@app.get("/api/capabilities")
+def capabilities():
+    return {"mode": "demonstration", "inference_enabled": False,
+            "clinical_storage_enabled": False, "authentication_enabled": False}
