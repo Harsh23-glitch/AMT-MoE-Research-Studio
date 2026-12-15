@@ -47,3 +47,10 @@ def temporal(period: Literal["Daily", "Weekly", "Monthly"] = "Weekly"):
 def capabilities():
     return {"mode": "demonstration", "inference_enabled": False,
             "clinical_storage_enabled": False, "authentication_enabled": bool(os.getenv("DATABASE_URL") and len(os.getenv("JWT_SECRET", "")) >= 32)}
+
+# The hosted container serves the compiled research dashboard on the same origin.
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+static_dir = Path(__file__).parent / "static"
+if static_dir.is_dir():
+    app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
