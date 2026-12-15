@@ -9,7 +9,10 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, Field
 app = FastAPI(title="Research Studio API", version="0.2.0")
 app.add_middleware(CORSMiddleware,
     allow_origins=[s.strip() for s in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if s.strip()],
-    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
+
+from auth import router as auth_router
+app.include_router(auth_router)
 
 SampleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
@@ -43,4 +46,4 @@ def temporal(period: Literal["Daily", "Weekly", "Monthly"] = "Weekly"):
 @app.get("/api/capabilities")
 def capabilities():
     return {"mode": "demonstration", "inference_enabled": False,
-            "clinical_storage_enabled": False, "authentication_enabled": False}
+            "clinical_storage_enabled": False, "authentication_enabled": bool(os.getenv("DATABASE_URL") and len(os.getenv("JWT_SECRET", "")) >= 32)}
