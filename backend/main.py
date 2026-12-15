@@ -6,7 +6,33 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, StringConstraints, Field
 
-app = FastAPI(title="Research Studio API", version="0.2.0")
+from contextlib import asynccontextmanager
+from sqlalchemy import text, inspect
+from sqlalchemy.exc import SQLAlchemyError
+from database import Base, engine
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if engine is not None:
+        Base.metadata.create_all(engine)
+    yield
+
+app = FastAPI(title="Research Studio API", version="0.3.0", lifespan=lifespan)
+
+@app.get("/ready")
+def readiness():
+    if engine is None:
+        return JSONResponse(status_code=503, content={"database": "not_configured"})
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+            tables = set(inspect(connection).get_table_names())
+        if not {"accounts", "experiments"}.issubset(tables):
+            return JSONResponse(status_code=503, content={"database": "schema_pending"})
+        return {"database": "ready", "inference_enabled": False}
+    except SQLAlchemyError:
+        return JSONResponse(status_code=503, content={"database": "unavailable"})
+
 app.add_middleware(CORSMiddleware,
     allow_origins=[s.strip() for s in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if s.strip()],
     allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
