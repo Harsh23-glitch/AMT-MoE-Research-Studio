@@ -23,6 +23,8 @@ class Experiment(Base):
     created_at = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 url = os.getenv("DATABASE_URL")
+if url and url.startswith(("postgres://", "postgresql://")):
+    url = "postgresql+psycopg://" + url.split("://", 1)[1]
 engine = create_engine(url, pool_pre_ping=True) if url else None
 Session = sessionmaker(bind=engine) if engine else None
 
