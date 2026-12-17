@@ -4,7 +4,7 @@ from main import app
 client = TestClient(app)
 
 def test_health():
-    assert client.get("/health").json()["inference_enabled"] is False
+    assert client.get("/health").json()["inference_enabled"] is True
 
 def test_valid_sample():
     r = client.post("/api/screening/validate", json={"language":"Hindi","text":"काल्पनिक उदाहरण","fictional":True})
@@ -25,4 +25,15 @@ def test_temporal():
     assert client.get("/api/temporal/demo?period=Yearly").status_code == 422
 
 def test_evaluation():
-    assert client.get("/api/evaluation").json()["results"] == []
+    assert client.get("/api/evaluation").json()["results"][0]["test_families"] == 12
+
+
+
+def test_research_baseline():
+    examples = client.get("/api/research/examples").json()
+    assert examples["model_available"] and len(examples["examples"]) == 3
+    result = client.post("/api/research/predict",json={"example_id":"ordinary"})
+    assert result.status_code == 200
+    assert abs(sum(result.json()["scores"].values())-1) < 1e-6
+    assert client.post("/api/research/predict",json={"example_id":"unknown"}).status_code == 422
+    assert client.post("/api/research/predict",json={"example_id":"ordinary","text":"personal information"}).status_code == 422

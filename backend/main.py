@@ -10,6 +10,9 @@ from contextlib import asynccontextmanager
 from sqlalchemy import text, inspect
 from sqlalchemy.exc import SQLAlchemyError
 from database import Base, engine
+from signal_baseline import EXAMPLES, load_artifact, predict
+
+artifact = load_artifact()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -17,7 +20,7 @@ async def lifespan(app: FastAPI):
         Base.metadata.create_all(engine)
     yield
 
-app = FastAPI(title="Research Studio API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Research Studio API", version="0.4.0", lifespan=lifespan)
 
 @app.get("/ready")
 def readiness():
@@ -29,7 +32,7 @@ def readiness():
             tables = set(inspect(connection).get_table_names())
         if not {"accounts", "experiments"}.issubset(tables):
             return JSONResponse(status_code=503, content={"database": "schema_pending"})
-        return {"database": "ready", "inference_enabled": False}
+        return {"database": "ready", "inference_enabled": artifact is not None}
     except SQLAlchemyError:
         return JSONResponse(status_code=503, content={"database": "unavailable"})
 
@@ -54,15 +57,29 @@ async def invalid_request(request: Request, exc: RequestValidationError):
 
 @app.get("/health")
 def health():
-    return {"status": "operational", "inference_enabled": False}
+    return {"status": "operational", "inference_enabled": artifact is not None}
 
 @app.get("/api/evaluation")
 def evaluation():
-    return {"status": "pending", "results": []}
+    return {"status": "synthetic_baseline_evaluated" if artifact else "pending", "results": [artifact["evaluation"]] if artifact else []}
 
 @app.post("/api/screening/validate")
 def validate_sample(sample: DemoSample):
     return {"status": "validated", "inference_enabled": False, "predictions": None}
+
+@app.get("/api/research/examples")
+def research_examples():
+    return {"model_available": artifact is not None, "examples": [{"id":k,"text":v} for k,v in EXAMPLES.items()]}
+
+class ResearchExample(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    example_id: Literal["context", "ordinary", "unusual"]
+
+@app.post("/api/research/predict")
+def research_predict(sample: ResearchExample):
+    if artifact is None:
+        return JSONResponse(status_code=503,content={"detail":"Research model unavailable"})
+    return {"model_id":artifact["model_id"],"scope":"Fictional English examples only; synthetic research baseline",**predict(EXAMPLES[sample.example_id],artifact)}
 
 @app.get("/api/temporal/demo")
 def temporal(period: Literal["Daily", "Weekly", "Monthly"] = "Weekly"):
@@ -71,7 +88,7 @@ def temporal(period: Literal["Daily", "Weekly", "Monthly"] = "Weekly"):
 
 @app.get("/api/capabilities")
 def capabilities():
-    return {"mode": "demonstration", "inference_enabled": False,
+    return {"mode": "demonstration", "inference_enabled": artifact is not None,
             "clinical_storage_enabled": False, "authentication_enabled": bool(os.getenv("DATABASE_URL") and len(os.getenv("JWT_SECRET", "")) >= 32)}
 
 # The hosted container serves the compiled research dashboard on the same origin.
@@ -80,3 +97,4 @@ from fastapi.staticfiles import StaticFiles
 static_dir = Path(__file__).parent / "static"
 if static_dir.is_dir():
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
+

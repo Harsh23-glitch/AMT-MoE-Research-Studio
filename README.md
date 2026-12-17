@@ -1,6 +1,6 @@
 # AMT-MoE Research Studio
 
-Research demonstration only. Do not enter clinical records or personal health information. Inference is disabled.
+Research demonstration only. Do not enter clinical records or personal health information. The synthetic English baseline is available only on curated fictional examples. Transformer MoE inference and clinical use remain disabled.
 
 ## Local containers
 
@@ -29,3 +29,10 @@ GitHub Actions runs the backend tests with a disposable PostgreSQL service, fron
 - Verify CI and deployed health before enabling access. Configure rate limiting, audit logging, migrations, backups and security review before any non-demo use.
 
 Deployment is manual until hosting accounts are connected and configured. No secrets or patient data belong in this repository.
+
+
+## Research baseline
+
+The compact hashed word/character logistic ensemble is trained offline on the synthetic 20,000-row English psychosis-signal dataset. Deduplicated texts are split by template family, with validation-only expert weighting and held-out testing. The JSON artifact contains numeric coefficients, metadata and evaluation only, no source text or person identifiers. The public API accepts a curated fictional example ID only, not arbitrary text. Scores are synthetic class scores, not probabilities of disease. This baseline is not the proposed transformer AMT-MoE.
+
+To reproduce privately with authorized synthetic data: install numpy, scipy, pandas and scikit-learn, then run `python research/train_signal_baseline.py /path/to/synthetic.csv`. Never commit the CSV or clinical data.
