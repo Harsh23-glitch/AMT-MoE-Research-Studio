@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from sqlalchemy import text, inspect
 from sqlalchemy.exc import SQLAlchemyError
 from database import Base, engine
+from journal_demo import router as journal_router
 from signal_baseline import EXAMPLES, load_artifact, predict
 
 artifact = load_artifact()
@@ -42,6 +43,7 @@ app.add_middleware(CORSMiddleware,
 
 from auth import router as auth_router
 app.include_router(auth_router)
+app.include_router(journal_router)
 
 SampleText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
@@ -97,4 +99,3 @@ from fastapi.staticfiles import StaticFiles
 static_dir = Path(__file__).parent / "static"
 if static_dir.is_dir():
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
-

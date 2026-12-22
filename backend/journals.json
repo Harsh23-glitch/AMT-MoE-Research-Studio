@@ -1,0 +1,65 @@
+[
+  {
+    "id": "p00607_d03",
+    "text": "I woke up today feeling a lot of pressure from work. It hit me hard. My mind wouldn't stop racing, and I ended up with a pounding headache. That made everything worse. I decided to take a walk this afternoon. It helped clear my head. The fresh air made me feel a little better. Now, I feel some relief. At least I can breathe a bit easier. Just need to keep moving forward.",
+    "labels": [
+      1,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "p00661_d14",
+    "text": "This morning was rough. I felt really down. Yesterday's concentration issues stuck with me. I decided to exercise this afternoon. It helped lift my mood a bit. Now I feel a spark of happiness. I even think things might turn out okay. It’s nice to feel hopeful for a change. Those feelings seem to push away the low moments from earlier. I just need to keep moving forward.",
+    "labels": [
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "p02713_d02",
+    "text": "Had a rough morning. A disagreement with a friend. It’s been gnawing at me. I felt stressed. Tried to shake it off. Managed to stick to my sleep routine this afternoon. It helped. Now, I feel calmer. Accepting things as they are. I guess I can’t change how others act. It’s freeing, in a way. I just have to let it go.",
+    "labels": [
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "p02687_d11",
+    "text": "Today brought a new chance my way. I felt this spark of motivation. It's nice to feel capable again, like I can handle what's next. I spent part of the afternoon cooking. It was calming, grounding. The act of chopping and stirring seemed to match my energy. I felt like I was in control. This momentum is good. I hope I can keep it going.",
+    "labels": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "p00863_d03",
+    "text": "Woke up this morning with a heavy decision weighing on me. My mind just wouldn’t settle. I felt anxious and my thoughts raced. It made the stress from yesterday feel so much worse. I took a break later, went outside to the park. The trees and fresh air helped clear my head. I finally felt calm again after that. It’s nice to escape into nature sometimes. Now, I’m trying to hold onto this feeling of peace for as long as I can.",
+    "labels": [
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "p01773_d14",
+    "text": "I feel sad today. Just a heavy feeling. My mood is low. I keep scrolling through my phone, but it isn’t helping. I can’t stop thinking about everything that's been weighing on me. It's like I’m stuck in my head, replaying the same thoughts over and over. Last night was stressful, and now it just feels worse. I wish I could shake this off. I know I need to talk to someone but just haven’t yet. I guess I’m just feeling a bit lost today.",
+    "labels": [
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "p01773_d08",
+    "text": "Missed the deadline yesterday. It’s been on my mind. I keep thinking I’m not good enough. Can’t shake it off. Feels heavy today. My mood is just low. Makes everything harder. I find myself scrolling on my phone, but it doesn’t help. Just a distraction, really. Anxiety is creeping in now. I wish I could pull myself out of this. I know I need to talk to someone, but I’m not sure I want to. Everything feels stuck.",
+    "labels": [
+      1,
+      1,
+      0
+    ]
+  }
+]
