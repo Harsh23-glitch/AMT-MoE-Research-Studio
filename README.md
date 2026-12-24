@@ -2,6 +2,17 @@
 
 Research demonstration only. Do not enter clinical records or personal health information. The synthetic English baseline is available only on curated fictional examples. Transformer MoE inference and clinical use remain disabled.
 
+## Review the implementation
+
+| Question | Where to look |
+| --- | --- |
+| How are related examples kept in the same split? | [Training script](research/train_signal_baseline.py) groups synthetic text by template family. |
+| What can a client submit? | [FastAPI routes](backend/main.py) expose curated examples through `GET /api/research/examples` and accept an example ID through `POST /api/research/predict`. |
+| When does the baseline abstain? | [Saved evaluation](backend/signal_baseline.json) records the trade-off between coverage and accuracy. |
+| What runs on each build? | [CI workflow](.github/workflows/ci.yml) covers backend tests, the frontend build and container builds. |
+
+On **3,784 synthetic test examples**, the baseline achieved **67.1% accuracy** when it always predicted. At a minimum top score of 0.60, it answered **66.4%** of examples with **89.9% accuracy on that subset**. The higher accuracy comes at the cost of skipping roughly one in three examples.
+
 ## Local containers
 
 Create a root .env file (ignored by Git) with POSTGRES_PASSWORD, DATABASE_URL and JWT_SECRET. Use a random URL-safe database password and a random JWT secret of at least 32 characters. DATABASE_URL must use postgresql+psycopg://research:<password>@db:5432/research.
